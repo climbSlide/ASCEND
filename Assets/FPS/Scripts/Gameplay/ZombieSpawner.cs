@@ -82,7 +82,16 @@ namespace Unity.FPS.Gameplay
                     if (m_PlayerTransform && Vector3.Distance(hit.position, m_PlayerTransform.position) < MinDistanceFromPlayer)
                         continue;
 
-                    GameObject zombie = Instantiate(ZombiePrefab, hit.position, Quaternion.identity);
+                    Quaternion spawnRotation = Quaternion.identity;
+                    if (m_PlayerTransform)
+                    {
+                        Vector3 toPlayer = m_PlayerTransform.position - hit.position;
+                        toPlayer.y = 0f;
+                        if (toPlayer.sqrMagnitude > 0.0001f)
+                            spawnRotation = Quaternion.LookRotation(toPlayer);
+                    }
+
+                    GameObject zombie = Instantiate(ZombiePrefab, hit.position, spawnRotation);
                     m_SpawnedZombies.Add(zombie);
                     return;
                 }
